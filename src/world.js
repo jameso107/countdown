@@ -14,7 +14,8 @@ export const HALL = { x0: 9, x1: 13, z0: -1.4, z1: 1.4 };
 export const ROOM_C = { x0: 15, x1: 25, z0: 11, z1: 19 };    // the parlor (game room)
 export const HALL2 = { x0: 18.6, x1: 21.4, z0: 7, z1: 11 };  // south hallway to the parlor
 
-export const TARGET_DATE = new Date('2026-08-23T12:00:00-04:00'); // Sunday, August 23, noon Eastern
+import { WEDDING as TARGET_DATE } from './data/config.js'; // July 4, 2027 at Bay Pointe
+export { TARGET_DATE };
 
 const texLoader = new THREE.TextureLoader();
 
@@ -109,7 +110,7 @@ function makeCountdown() {
     // header
     g.font = '46px Georgia, serif';
     g.fillStyle = '#e8c98a';
-    g.fillText('J A M E S   ♥   H A N N A H', W / 2, 88);
+    g.fillText('H A N N A H   ♥   J A M E S', W / 2, 88);
 
     const ms = TARGET_DATE.getTime() - now;
     if (ms <= 0) {
@@ -131,7 +132,8 @@ function makeCountdown() {
       const units = [[pad(days), 'DAYS'], [pad(hrs), 'HOURS'], [pad(min), 'MINUTES'], [pad(sec), 'SECONDS']];
       const xs = [170, 398, 626, 854];
 
-      g.font = 'bold 118px Menlo, Consolas, monospace';
+      // three-digit day counts need a smaller face to clear the colons
+      g.font = `bold ${days >= 100 ? 96 : 118}px Menlo, Consolas, monospace`;
       g.shadowColor = 'rgba(240,180,100,0.9)';
       g.shadowBlur = 26;
       g.fillStyle = '#fdf6e3';
@@ -147,7 +149,7 @@ function makeCountdown() {
 
     g.font = '30px Georgia, serif';
     g.fillStyle = '#d9c08c';
-    g.fillText('A U G U S T   2 3 ,   2 0 2 6   ·   N O O N   E A S T E R N', c.width / 2, 396);
+    g.fillText('J U L Y   4 ,   2 0 2 7   ·   B A Y   P O I N T E   I N N', c.width / 2, 396);
 
     tex.needsUpdate = true;
   }

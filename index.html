@@ -2,213 +2,147 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>James ♥ Hannah — Countdown</title>
-  <meta name="description" content="Walk through a little world counting down to the big day." />
-  <meta name="theme-color" content="#0b0e1a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Hannah + James</title>
+  <meta name="description" content="Counting down to July 4, 2027 at Bay Pointe Inn." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0f1626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="H + J" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💍</text></svg>" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; overflow: hidden; background: #0b0e1a; touch-action: none;
-      font-family: Georgia, 'Times New Roman', serif; -webkit-user-select: none; user-select: none; }
-    #app, #app canvas { position: fixed; inset: 0; display: block; }
-
-    .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 2;
-      background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.42) 100%); }
-
-    /* HUD */
-    #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
-      border-radius: 50%; background: rgba(255,255,255,0.8); z-index: 5; pointer-events: none;
-      box-shadow: 0 0 6px rgba(0,0,0,0.6); }
-    #powerwrap { position: fixed; left: 50%; bottom: 9%; transform: translateX(-50%);
-      width: 220px; height: 10px; border: 1px solid rgba(232,201,138,0.55); border-radius: 8px;
-      background: rgba(10,12,26,0.55); opacity: 0; transition: opacity 0.15s; z-index: 5; pointer-events: none; }
-    #powerbar { height: 100%; width: 0%; border-radius: 8px;
-      background: linear-gradient(90deg, #e8c98a, #f0a35e, #e05a5a); }
-    #toast { position: fixed; left: 50%; top: 17%; transform: translateX(-50%); z-index: 5;
-      font-size: clamp(26px, 4.5vw, 40px); color: #ffd98e; letter-spacing: 0.06em; opacity: 0;
-      transition: opacity 0.3s, transform 0.3s; pointer-events: none; white-space: nowrap;
-      text-shadow: 0 2px 18px rgba(232,160,80,0.85), 0 1px 3px rgba(0,0,0,0.8); }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
-    #hintbar { position: fixed; left: 18px; bottom: 14px; z-index: 5; color: rgba(210,216,240,0.6);
-      font-size: 13px; letter-spacing: 0.04em; pointer-events: none; display: none;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
-
-    /* Touch controls */
-    #touch-ui { display: none; }
-    body.touch #touch-ui { display: block; }
-    body.touch #hintbar { display: none !important; }
-    #joystick { position: fixed; left: 36px; bottom: 44px; width: 116px; height: 116px; z-index: 6;
-      border-radius: 50%; border: 2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05);
-      pointer-events: none; }
-    #stick { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
-      border-radius: 50%; background: rgba(255,255,255,0.28); }
-    #throwbtn { position: fixed; right: 26px; bottom: 52px; width: 88px; height: 88px; z-index: 7;
-      border-radius: 50%; border: 2px solid rgba(255,170,90,0.65); background: rgba(255,140,60,0.22);
-      font-size: 42px; line-height: 1; color: #fff; -webkit-tap-highlight-color: transparent; }
-
-    /* Overlay */
-    #overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
-      background: rgba(7,9,18,0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      transition: opacity 0.45s; }
-    #overlay.hidden { opacity: 0; pointer-events: none; }
-    .card { text-align: center; padding: 40px 30px; max-width: 560px; }
-    .card h1 { color: #f0e2c4; font-size: clamp(34px, 6vw, 52px); font-weight: 500; letter-spacing: 0.08em; }
-    .card .heart { color: #e05a72; }
-    .card .sub { color: #a8b0cf; font-size: clamp(15px, 2.4vw, 18px); margin: 14px 0 30px; letter-spacing: 0.05em; }
-    #enter { font-family: inherit; font-size: 18px; letter-spacing: 0.12em; cursor: pointer;
-      color: #241a10; background: linear-gradient(180deg, #f4d9a0, #dfb26a); border: none;
-      padding: 15px 44px; border-radius: 999px; box-shadow: 0 4px 30px rgba(228,185,110,0.35);
-      transition: transform 0.15s, box-shadow 0.15s; }
-    #enter:hover { transform: translateY(-2px); box-shadow: 0 8px 38px rgba(228,185,110,0.5); }
-    .hints { color: #7d86a8; font-size: 13.5px; margin-top: 26px; line-height: 1.7; letter-spacing: 0.03em; }
-
-    /* Identity picker */
-    #who { display: none; justify-content: center; gap: 14px; }
-    .who-btn { font-family: inherit; font-size: 17px; letter-spacing: 0.1em; cursor: pointer;
-      color: #241a10; background: linear-gradient(180deg, #f4d9a0, #dfb26a); border: none;
-      padding: 13px 30px; border-radius: 999px; box-shadow: 0 4px 24px rgba(228,185,110,0.3);
-      transition: transform 0.15s, box-shadow 0.15s; }
-    .who-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(228,185,110,0.5); }
-
-    /* Interaction prompt + presence */
-    #prompt { position: fixed; left: 50%; bottom: 20%; transform: translateX(-50%); z-index: 5;
-      color: #ffd98e; font-size: clamp(16px, 2.6vw, 22px); letter-spacing: 0.06em; display: none;
-      pointer-events: none; white-space: nowrap; text-shadow: 0 2px 14px rgba(232,160,80,0.7), 0 1px 3px rgba(0,0,0,0.8); }
-    #presence { position: fixed; right: 16px; bottom: 14px; z-index: 5; color: #e88ba0;
-      font-size: 13.5px; letter-spacing: 0.05em; pointer-events: none; display: none;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
-
-    /* Sit button (touch) */
-    #sitbtn { position: fixed; right: 130px; bottom: 52px; width: 88px; height: 88px; z-index: 7;
-      border-radius: 50%; border: 2px solid rgba(224,90,114,0.65); background: rgba(224,90,114,0.22);
-      font-size: 42px; line-height: 1; color: #fff; -webkit-tap-highlight-color: transparent; display: none; }
-    body.seated #joystick, body.seated #throwbtn, body.seated #sitbtn { display: none !important; }
-
-    /* Yahtzee panel */
-    #yahtzee { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 8;
-      width: min(330px, 92vw); max-height: 86vh; overflow-y: auto; touch-action: pan-y;
-      background: rgba(10,13,32,0.92); border: 1px solid rgba(232,201,138,0.45); border-radius: 14px;
-      padding: 16px 16px 14px; color: #d8ddf2; box-shadow: 0 8px 44px rgba(0,0,0,0.55);
-      transition: opacity 0.3s; }
-    #yahtzee.hidden { opacity: 0; pointer-events: none; }
-    #yahtzee h2 { color: #f0e2c4; font-weight: 500; font-size: 22px; letter-spacing: 0.12em; text-align: center; }
-    #yahtzee h2 .heart { color: #e05a72; }
-    #yz-status { text-align: center; color: #a8b0cf; font-size: 14px; margin: 6px 0 10px; letter-spacing: 0.04em; min-height: 18px; }
-    #yz-dice { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
-    .yz-die { width: 46px; height: 46px; border-radius: 9px; border: 2px solid rgba(232,201,138,0.4);
-      background: #f5efdf; color: #3a2a4a; font-size: 30px; line-height: 1; cursor: pointer;
-      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; -webkit-tap-highlight-color: transparent; }
-    .yz-die:disabled { cursor: default; opacity: 0.55; }
-    .yz-die.held { border-color: #e05a72; transform: translateY(-4px); box-shadow: 0 6px 16px rgba(224,90,114,0.45); }
-    #yz-actions { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
-    .yz-btn { font-family: inherit; font-size: 15px; letter-spacing: 0.08em; cursor: pointer;
-      color: #241a10; background: linear-gradient(180deg, #f4d9a0, #dfb26a); border: none;
-      padding: 9px 22px; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
-    .yz-btn:disabled { opacity: 0.4; cursor: default; }
-    .yz-btn.ghost { background: none; border: 1px solid rgba(232,201,138,0.5); color: #d8c9a0; }
-    #yz-card { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    #yz-card th { color: #e8c98a; font-weight: 500; letter-spacing: 0.06em; padding: 4px 6px;
-      border-bottom: 1px solid rgba(232,201,138,0.35); text-align: right; }
-    #yz-card th:first-child { text-align: left; }
-    #yz-card td { padding: 3.5px 6px; border-bottom: 1px solid rgba(120,130,170,0.14); }
-    #yz-card td.num { text-align: right; font-family: Menlo, Consolas, monospace; width: 52px; color: #fdf6e3; }
-    #yz-card td.num.preview { color: #7d86a8; font-style: italic; cursor: pointer; }
-    #yz-card td.num.preview:hover { color: #ffd98e; background: rgba(232,201,138,0.12); border-radius: 4px; }
-    #yz-card tr.total td { border-top: 1px solid rgba(232,201,138,0.35); border-bottom: none;
-      color: #e8c98a; padding-top: 6px; }
-    #yz-card tr.total td.num { color: #ffd98e; }
-    #yz-card th.me, #yz-card td.me-col { text-shadow: 0 0 10px rgba(224,90,114,0.6); }
-    #yz-banner { text-align: center; margin-top: 12px; }
-    #yz-banner.hidden { display: none; }
-    #yz-banner .msg { color: #ffd98e; font-size: 19px; letter-spacing: 0.06em; margin-bottom: 10px;
-      text-shadow: 0 2px 14px rgba(232,160,80,0.7); }
-    /* Connect Four panel */
-    #c4 { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 8;
-      width: min(280px, 92vw); max-height: 86vh; overflow-y: auto; touch-action: pan-y;
-      background: rgba(10,13,32,0.92); border: 1px solid rgba(232,201,138,0.45); border-radius: 14px;
-      padding: 16px; color: #d8ddf2; box-shadow: 0 8px 44px rgba(0,0,0,0.55); transition: opacity 0.3s;
-      text-align: center; }
-    #c4.hidden { opacity: 0; pointer-events: none; }
-    #c4 h2 { color: #f0e2c4; font-weight: 500; font-size: 20px; letter-spacing: 0.1em; }
-    #c4 h2 .heart { color: #e05a72; }
-    #c4-status { color: #a8b0cf; font-size: 14px; margin: 6px 0 10px; letter-spacing: 0.04em; min-height: 18px; }
-    #c4-cols { display: flex; justify-content: center; gap: 5px; margin-bottom: 12px; }
-    .c4-col { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(232,201,138,0.4);
-      background: rgba(232,201,138,0.12); color: #e8c98a; font-size: 17px; line-height: 1; cursor: pointer;
-      transition: transform 0.12s, background 0.12s; -webkit-tap-highlight-color: transparent; }
-    .c4-col:not(:disabled):hover { transform: translateY(-3px); background: rgba(232,201,138,0.3); }
-    .c4-col:disabled { cursor: default; opacity: 0.35; }
-    #c4-banner { margin-top: 10px; }
-    #c4-banner.hidden { display: none; }
-    #c4-banner .msg { color: #ffd98e; font-size: 18px; letter-spacing: 0.06em; margin-bottom: 10px;
-      text-shadow: 0 2px 14px rgba(232,160,80,0.7); }
-    @media (max-aspect-ratio: 1/1) {
-      #yahtzee { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: 56vh; }
-      #c4 { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: 44vh; }
-    }
-  </style>
+  <link rel="preload" as="image" href="/photos/first-date.jpg" />
 </head>
 <body>
-  <div id="app"></div>
-  <div class="vignette"></div>
+  <!-- ─────────────────────────── Home ─────────────────────────── -->
+  <main class="view home" data-view="home">
+    <section class="hero">
+      <canvas class="fireworks" aria-hidden="true"></canvas>
+      <header class="masthead">Hannah <i>+</i> James</header>
 
-  <div id="crosshair"></div>
-  <div id="powerwrap"><div id="powerbar"></div></div>
-  <div id="toast"></div>
-  <div id="hintbar">WASD — walk &nbsp;·&nbsp; mouse — look &nbsp;·&nbsp; hold click — shoot 🏀 &nbsp;·&nbsp; ESC — pause</div>
-  <div id="prompt"></div>
-  <div id="presence"></div>
-
-  <div id="touch-ui">
-    <div id="joystick"><div id="stick"></div></div>
-    <button id="throwbtn">🏀</button>
-    <button id="sitbtn">🎲</button>
-  </div>
-
-  <div id="yahtzee" class="hidden">
-    <h2>yahtzee <span class="heart">♥</span></h2>
-    <div id="yz-status"></div>
-    <div id="yz-dice"></div>
-    <div id="yz-actions">
-      <button id="yz-roll" class="yz-btn">Roll</button>
-      <button id="yz-stand" class="yz-btn ghost">Stand Up</button>
-    </div>
-    <table id="yz-card"></table>
-    <div id="yz-banner" class="hidden">
-      <div class="msg"></div>
-      <button id="yz-rematch" class="yz-btn">Rematch ♥</button>
-    </div>
-  </div>
-
-  <div id="c4" class="hidden">
-    <h2>connect four <span class="heart">♥</span></h2>
-    <div id="c4-status"></div>
-    <div id="c4-cols"></div>
-    <div id="c4-actions">
-      <button id="c4-stand" class="yz-btn ghost">Stand Up</button>
-    </div>
-    <div id="c4-banner" class="hidden">
-      <div class="msg"></div>
-      <button id="c4-rematch" class="yz-btn">Rematch ♥</button>
-    </div>
-  </div>
-
-  <div id="overlay">
-    <div class="card">
-      <h1 id="title">James <span class="heart">♥</span> Hannah</h1>
-      <p class="sub" id="subtitle"></p>
-      <div id="who">
-        <button class="who-btn" data-who="james">I'm James</button>
-        <button class="who-btn" data-who="hannah">I'm Hannah</button>
+      <div class="hero-inner">
+        <p class="eyebrow">Until we say I do</p>
+        <p class="days" aria-live="off"><span id="cd-days">–</span><span class="days-label" id="cd-days-label">days</span></p>
+        <p class="clock" aria-label="hours, minutes and seconds">
+          <span><b id="cd-h">00</b><small>hrs</small></span><i>:</i>
+          <span><b id="cd-m">00</b><small>min</small></span><i>:</i>
+          <span><b id="cd-s">00</b><small>sec</small></span>
+        </p>
+        <p class="when">Sunday, July 4, 2027</p>
+        <p class="where">Bay Pointe Inn · Gun Lake, Michigan</p>
       </div>
-      <button id="enter">Step Inside</button>
-      <p class="hints" id="hints"></p>
-    </div>
-  </div>
+      <div class="lake" aria-hidden="true"></div>
+    </section>
 
-  <script type="module" src="/src/main.js"></script>
+    <div class="sheet-body">
+      <a class="banner" id="anniv-banner" href="#/story" hidden>
+        <span class="banner-kicker" id="anniv-kicker"></span>
+        <span class="banner-title" id="anniv-title"></span>
+        <span class="banner-sub" id="anniv-sub"></span>
+      </a>
+
+      <p class="together"><b id="together-days">–</b> days together, and counting</p>
+
+      <nav class="tiles" aria-label="Sections">
+        <h2 class="tiles-label">For our anniversary</h2>
+
+        <a class="tile tile-story" href="#/story" data-locked>
+          <img src="/photos/first-date.jpg" alt="" loading="eager" />
+          <span class="tile-text">
+            <span class="tile-kicker">December 21, 2023 → today</span>
+            <span class="tile-title">Our 3 Years</span>
+            <span class="tile-sub">Walk back through our story</span>
+          </span>
+          <span class="lock-chip" hidden></span>
+        </a>
+
+        <a class="tile tile-coupons" href="#/coupons" data-locked>
+          <span class="ticket-stub" aria-hidden="true">🎟️</span>
+          <span class="tile-text">
+            <span class="tile-kicker">For Hannah · never expires</span>
+            <span class="tile-title">The Coupon Book</span>
+            <span class="tile-sub" id="coupons-summary">Redeem anything, any time</span>
+          </span>
+          <span class="lock-chip" hidden></span>
+        </a>
+
+        <h2 class="tiles-label">Play</h2>
+
+        <a class="tile tile-memory" href="#/memory">
+          <span class="mini-cards" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="tile-text">
+            <span class="tile-title">Memory Match</span>
+            <span class="tile-sub">Our photos, face down</span>
+          </span>
+        </a>
+
+        <a class="tile tile-hoops" href="/arcade.html">
+          <span class="hoop" aria-hidden="true">🏀</span>
+          <span class="tile-text">
+            <span class="tile-title">The Gallery</span>
+            <span class="tile-sub">Hoops, Yahtzee &amp; Connect Four, in 3D</span>
+          </span>
+        </a>
+
+        <h2 class="tiles-label">The big day</h2>
+
+        <a class="tile tile-bay" href="/baypointe/index.html">
+          <img src="/images/bay-pointe.jpg" alt="" loading="lazy" />
+          <span class="tile-text">
+            <span class="tile-kicker">In 3D · fireworks at 10 pm</span>
+            <span class="tile-title">Walk Bay Pointe</span>
+            <span class="tile-sub">The lawn, the pavilion, the docks</span>
+          </span>
+        </a>
+      </nav>
+
+      <footer class="foot">
+        <span>H <i>+</i> J</span>
+        <span class="preview-pill" id="preview-pill" hidden>Preview mode · <a href="?preview=off">turn off</a></span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ─────────────────────── Our 3 Years ─────────────────────── -->
+  <section class="view story" data-view="story" hidden aria-label="Our 3 Years"></section>
+
+  <!-- ─────────────────────── Coupon book ─────────────────────── -->
+  <section class="view page coupons" data-view="coupons" hidden aria-labelledby="coupons-h">
+    <header class="page-head">
+      <a class="back" href="#/">‹ Home</a>
+      <p class="eyebrow">For Hannah · never expires</p>
+      <h1 id="coupons-h">The Coupon Book</h1>
+      <p class="lede">Twelve promises, redeemable any time. Tap one and I’ll get a heads-up.</p>
+    </header>
+    <div class="viewer" id="viewer"></div>
+    <div id="todo"></div>
+    <div class="coupon-list" id="coupon-list"></div>
+    <p class="fine-print">No blackout dates. No expiration. Not transferable to anyone else, ever.</p>
+  </section>
+
+  <!-- ─────────────────────── Memory match ─────────────────────── -->
+  <section class="view page memory" data-view="memory" hidden aria-labelledby="memory-h">
+    <header class="page-head">
+      <a class="back" href="#/">‹ Home</a>
+      <h1 id="memory-h">Memory Match</h1>
+    </header>
+    <div class="mm-modes" role="tablist" aria-label="Mode">
+      <button role="tab" data-mode="solo" aria-selected="true">Solo</button>
+      <button role="tab" data-mode="versus" aria-selected="false">Hannah vs. James</button>
+    </div>
+    <div class="mm-status" id="mm-status" aria-live="polite"></div>
+    <div class="mm-grid" id="mm-grid"></div>
+    <div class="mm-actions"><button class="btn btn-ghost" id="mm-restart">New game</button></div>
+  </section>
+
+  <!-- Bottom sheet + toast, shared -->
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/hub/main.js"></script>
 </body>
 </html>
