@@ -244,20 +244,6 @@ a { color: inherit; }
 .tile-title { font-family: var(--serif); font-size: 25px; line-height: 1.05; }
 .tile-sub { font-size: 13.5px; opacity: 0.78; }
 
-/* photo tiles */
-.tile-bay { grid-column: 1 / -1; min-height: 236px; color: #fff; background: var(--navy); }
-.tile-bay img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  transition: transform 1.2s var(--ease-out);
-}
-.tile-bay::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(15, 22, 38, 0) 35%, rgba(15, 22, 38, 0.82) 100%);
-}
-.tile-bay .tile-text { z-index: 1; }
-.tile-bay .tile-title { font-size: 32px; }
-@media (hover: hover) { .tile-bay:hover img { transform: scale(1.04); } }
-
 /* coupon tile: a ticket */
 .tile-coupons {
   grid-column: 1 / -1;

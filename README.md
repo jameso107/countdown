@@ -1,7 +1,7 @@
 # Hannah + James
 
 Counting down to **July 4, 2027 · Bay Pointe Inn, Gun Lake**. A phone-first hub
-with a coupon book, games, and two 3D worlds.
+with a coupon book and games.
 
 | Page | What it is |
 |---|---|
@@ -9,7 +9,6 @@ with a coupon book, games, and two 3D worlds.
 | `/#/coupons` | **The Coupon Book**, synced for both of us (`src/data/coupons.js`) |
 | `/#/memory` | **Memory Match** with our photos: solo, or Hannah vs. James |
 | `/arcade.html` | **The Gallery**: the 3D gallery, the hoops arcade, and the Parlor (Yahtzee, Connect Four) |
-| `/baypointe/` | The Bay Pointe Inn 3D walkthrough (copied from `baypointe in 3d`) |
 
 The coupon book unlocks at midnight on Dec 21, 2026 (`src/data/config.js`).
 Add `?preview` to the URL to see it early on a device, and `?preview=off` to

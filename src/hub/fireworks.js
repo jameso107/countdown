@@ -1,5 +1,4 @@
-// Quiet fireworks over the lake, behind the countdown. A nod to the
-// Fourth of July show in the Bay Pointe walkthrough.
+// Quiet Fourth of July fireworks over the lake, behind the countdown.
 
 const PALETTE = [
   ['#f4d9a0', '#d8b46a'],
