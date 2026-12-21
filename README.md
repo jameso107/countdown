@@ -1,24 +1,22 @@
 # Hannah + James
 
 Counting down to **July 4, 2027 · Bay Pointe Inn, Gun Lake**. A phone-first hub
-with our anniversary story, a coupon book, games, and two 3D worlds.
+with a coupon book, games, and two 3D worlds.
 
 | Page | What it is |
 |---|---|
 | `/` | Countdown, plus tiles for everything below |
-| `/#/story` | **Our 3 Years**, a tap-through story (`src/data/story.js`) |
 | `/#/coupons` | **The Coupon Book**, synced for both of us (`src/data/coupons.js`) |
 | `/#/memory` | **Memory Match** with our photos: solo, or Hannah vs. James |
 | `/arcade.html` | **The Gallery**: the 3D gallery, the hoops arcade, and the Parlor (Yahtzee, Connect Four) |
 | `/baypointe/` | The Bay Pointe Inn 3D walkthrough (copied from `baypointe in 3d`) |
 
-The anniversary story and coupon book unlock at midnight on Dec 21, 2026
-(`src/data/config.js`). Add `?preview` to the URL to see them early on a
-device, and `?preview=off` to lock them again.
+The coupon book unlocks at midnight on Dec 21, 2026 (`src/data/config.js`).
+Add `?preview` to the URL to see it early on a device, and `?preview=off` to
+lock it again.
 
 ## Editing
 
-- **Story:** drop photos in `public/photos/`, then add a chapter in `src/data/story.js`.
 - **Coupons:** edit `src/data/coupons.js`. Keep each `id` stable once it's been redeemed.
 - **Dates:** `src/data/config.js` (the ceremony time is a placeholder, 5 PM ET). The 3D
   gallery's wall countdown reads the same date.

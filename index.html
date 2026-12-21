@@ -14,7 +14,6 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💍</text></svg>" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="preload" as="image" href="/photos/first-date.jpg" />
 </head>
 <body>
   <!-- ─────────────────────────── Home ─────────────────────────── -->
@@ -38,33 +37,18 @@
     </section>
 
     <div class="sheet-body">
-      <a class="banner" id="anniv-banner" href="#/story" hidden>
-        <span class="banner-kicker" id="anniv-kicker"></span>
+      <a class="banner" id="anniv-banner" href="#/coupons" hidden>
         <span class="banner-title" id="anniv-title"></span>
-        <span class="banner-sub" id="anniv-sub"></span>
       </a>
 
-      <p class="together"><b id="together-days">–</b> days together, and counting</p>
+      <p class="together"><b id="together-days">–</b> days together</p>
 
       <nav class="tiles" aria-label="Sections">
-        <h2 class="tiles-label">For our anniversary</h2>
-
-        <a class="tile tile-story" href="#/story" data-locked>
-          <img src="/photos/first-date.jpg" alt="" loading="eager" />
-          <span class="tile-text">
-            <span class="tile-kicker">December 21, 2023 → today</span>
-            <span class="tile-title">Our 3 Years</span>
-            <span class="tile-sub">Walk back through our story</span>
-          </span>
-          <span class="lock-chip" hidden></span>
-        </a>
-
         <a class="tile tile-coupons" href="#/coupons" data-locked>
           <span class="ticket-stub" aria-hidden="true">🎟️</span>
           <span class="tile-text">
-            <span class="tile-kicker">For Hannah · never expires</span>
             <span class="tile-title">The Coupon Book</span>
-            <span class="tile-sub" id="coupons-summary">Redeem anything, any time</span>
+            <span class="tile-sub" id="coupons-summary"></span>
           </span>
           <span class="lock-chip" hidden></span>
         </a>
@@ -75,7 +59,6 @@
           <span class="mini-cards" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="tile-text">
             <span class="tile-title">Memory Match</span>
-            <span class="tile-sub">Our photos, face down</span>
           </span>
         </a>
 
@@ -83,7 +66,7 @@
           <span class="hoop" aria-hidden="true">🏀</span>
           <span class="tile-text">
             <span class="tile-title">The Gallery</span>
-            <span class="tile-sub">Hoops, Yahtzee &amp; Connect Four, in 3D</span>
+            <span class="tile-sub">Hoops, Yahtzee &amp; Connect Four</span>
           </span>
         </a>
 
@@ -92,9 +75,7 @@
         <a class="tile tile-bay" href="/baypointe/index.html">
           <img src="/images/bay-pointe.jpg" alt="" loading="lazy" />
           <span class="tile-text">
-            <span class="tile-kicker">In 3D · fireworks at 10 pm</span>
             <span class="tile-title">Walk Bay Pointe</span>
-            <span class="tile-sub">The lawn, the pavilion, the docks</span>
           </span>
         </a>
       </nav>
@@ -106,21 +87,15 @@
     </div>
   </main>
 
-  <!-- ─────────────────────── Our 3 Years ─────────────────────── -->
-  <section class="view story" data-view="story" hidden aria-label="Our 3 Years"></section>
-
   <!-- ─────────────────────── Coupon book ─────────────────────── -->
   <section class="view page coupons" data-view="coupons" hidden aria-labelledby="coupons-h">
     <header class="page-head">
       <a class="back" href="#/">‹ Home</a>
-      <p class="eyebrow">For Hannah · never expires</p>
       <h1 id="coupons-h">The Coupon Book</h1>
-      <p class="lede">Promises, redeemable any time.</p>
     </header>
     <div class="viewer" id="viewer"></div>
     <div id="todo"></div>
     <div class="coupon-list" id="coupon-list"></div>
-    <p class="fine-print">No blackout dates. No expiration. Not transferable to anyone else, ever.</p>
   </section>
 
   <!-- ─────────────────────── Memory match ─────────────────────── -->

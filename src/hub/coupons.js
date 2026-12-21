@@ -21,7 +21,6 @@ export function createCoupons({ onState } = {}) {
   const list = document.getElementById('coupon-list');
   const todo = document.getElementById('todo');
   const viewer = document.getElementById('viewer');
-  const lede = document.querySelector('.coupons .lede');
   const sheet = document.getElementById('sheet');
   const scrim = document.getElementById('scrim');
 
@@ -66,7 +65,6 @@ export function createCoupons({ onState } = {}) {
 
   function renderViewer() {
     if (!who) {
-      lede.textContent = `${COUPONS.length} promises, redeemable any time.`;
       viewer.className = 'who';
       viewer.replaceChildren(
         el('p', {}, 'Who’s holding the phone?'),
@@ -78,11 +76,8 @@ export function createCoupons({ onState } = {}) {
       return;
     }
     viewer.className = 'viewer';
-    lede.textContent = who === 'hannah'
-      ? `${COUPONS.length} promises, redeemable any time. Redeem one and it shows up on my phone too.`
-      : 'Whatever Hannah redeems lands at the top. Mark it done once you’ve delivered.';
     viewer.replaceChildren(
-      el('span', {}, who === 'hannah' ? 'Viewing as Hannah ♥' : 'Viewing as James'),
+      el('span', {}, who === 'hannah' ? 'Viewing as Hannah' : 'Viewing as James'),
       el('button', { onclick: () => setWho(who === 'hannah' ? 'james' : 'hannah') }, 'Switch'),
     );
   }
@@ -101,17 +96,16 @@ export function createCoupons({ onState } = {}) {
       .sort((a, b) => b.redeemedAt.localeCompare(a.redeemedAt));
     const box = el('section', { class: 'todo' }, el('h2', {}, `Waiting on you${waiting.length ? ` · ${waiting.length}` : ''}`));
     if (!state) box.append(el('p', { class: 'todo-empty' }, 'Loading…'));
-    else if (!waiting.length) box.append(el('p', { class: 'todo-empty' }, 'Nothing waiting. Enjoy it while it lasts.'));
+    else if (!waiting.length) box.append(el('p', { class: 'todo-empty' }, 'Nothing waiting.'));
     for (const r of waiting) {
       const c = BY_ID.get(r.couponId);
       box.append(el('div', { class: 'todo-item' },
         el('span', { class: 'e', 'aria-hidden': 'true' }, c.emoji),
         el('div', {},
           el('div', { class: 't' }, c.title),
-          r.note ? el('div', { class: 'n' }, `“${r.note}”`) : null,
           el('div', { class: 'd' }, `Redeemed ${shortDate(r.redeemedAt)}`),
         ),
-        el('button', { class: 'btn btn-navy', onclick: (e) => act({ action: 'done', id: r.id }, 'Marked done ✓', e) }, 'Done'),
+        el('button', { class: 'btn btn-navy', onclick: (e) => act({ action: 'done', id: r.id }, 'Done ✓', e) }, 'Done'),
       ));
     }
     todo.append(box);
@@ -120,7 +114,7 @@ export function createCoupons({ onState } = {}) {
   function renderList() {
     list.replaceChildren();
     if (!who) return;
-    list.append(el('h2', { class: 'list-h' }, 'The book'));
+    if (who === 'james') list.append(el('h2', { class: 'list-h' }, 'The book'));
     COUPONS.forEach((c, i) => list.append(couponCard(c, i)));
     // cards rise in on first show only, not on every refresh
     requestAnimationFrame(() => setTimeout(() => { list.dataset.settled = '1'; }, 900));
@@ -131,8 +125,9 @@ export function createCoupons({ onState } = {}) {
     const reds = redemptionsFor(c.id);
     const left = Math.max(0, uses - reds.length);
     const latest = reds[reds.length - 1];
-    const pending = reds.find((r) => !r.doneAt);
-    const allDone = reds.length > 0 && reds.every((r) => r.doneAt);
+    const pendings = reds.filter((r) => !r.doneAt);
+    const pending = pendings[pendings.length - 1];
+    const allDone = reds.length > 0 && pendings.length === 0;
 
     const card = el('article', { class: `coupon${left === 0 ? ' is-spent' : ''}`, 'data-id': c.id, style: `animation-delay:${Math.min(i, 8) * 0.04}s` },
       el('div', { class: 'coupon-stub' },
@@ -150,35 +145,33 @@ export function createCoupons({ onState } = {}) {
       foot.append(el('span'));
     }
 
-    const status = el('div', { class: 'state' });
+    // what's happening with this one, under the fine print
+    const line = el('p', { class: 'state-line' });
     if (pending) {
-      status.append(el('b', {}, `Redeemed ${shortDate(pending.redeemedAt)}`), el('br'), who === 'hannah' ? 'James is on it' : 'Waiting on you');
+      line.append(
+        el('b', {}, pendings.length > 1 ? `${pendings.length} redeemed` : `Redeemed ${shortDate(pending.redeemedAt)}`),
+        ' · ', who === 'hannah' ? 'James is on it' : 'waiting on you');
       if (who === 'hannah') {
-        status.append(el('br'), el('button', { class: 'linkish', onclick: (e) => act({ action: 'undo', id: pending.id }, 'Un-redeemed. It’s back in the book.', e) }, 'Undo'));
+        line.append(' · ', el('button', { class: 'linkish', onclick: (e) => act({ action: 'undo', id: pending.id }, 'Undone', e) }, 'Undo'));
       }
-    } else if (latest?.doneAt && left > 0) {
-      status.append(`Last enjoyed ${shortDate(latest.doneAt)}`);
+    } else if (latest?.doneAt) {
+      line.append(`${left === 0 ? 'Enjoyed' : 'Last enjoyed'} ${shortDate(latest.doneAt)}`);
     }
 
-    if (who === 'hannah' && left > 0 && !pending) {
+    // a coupon with uses left stays redeemable; a used-up one gets stamped
+    if (who === 'hannah' && left > 0) {
       foot.append(el('button', { class: 'btn btn-navy', onclick: () => openSheet(c) }, 'Redeem'));
-    } else if (status.childNodes.length) {
-      foot.append(status);
-    } else if (left === 0 && latest) {
-      foot.append(el('div', { class: 'state' }, allDone ? `Enjoyed ${shortDate(latest.doneAt)}` : `Redeemed ${shortDate(latest.redeemedAt)}`));
+    } else if (left === 0) {
+      const done = allDone;
+      foot.append(el('span', { class: `stamp${done ? ' done' : ''}${stampId === c.id ? ' pop' : ''}` }, done ? 'Enjoyed ♥' : 'Redeemed'));
     }
 
     card.append(el('div', { class: 'coupon-body' },
       el('h3', {}, c.title),
       el('p', { class: 'fine' }, c.fine),
+      line.childNodes.length ? line : null,
       foot,
     ));
-
-    if (left === 0 || pending) {
-      const done = allDone && left === 0;
-      card.classList.add('has-stamp');
-      card.append(el('span', { class: `stamp${done ? ' done' : ''}${stampId === c.id ? ' pop' : ''}` }, done ? 'Enjoyed ♥' : 'Redeemed'));
-    }
     return card;
   }
 
@@ -203,19 +196,11 @@ export function createCoupons({ onState } = {}) {
   }
 
   function openSheet(c) {
-    const note = el('textarea', {
-      id: 'redeem-note',
-      maxlength: '280',
-      placeholder: c.id === 'wild-card' ? 'What do you want?' : 'When, where, any details…',
-    });
     const go = el('button', { class: 'btn btn-gold' }, 'Redeem');
-    go.addEventListener('click', () => redeem(c, note.value, go));
+    go.addEventListener('click', () => redeem(c, go));
     sheet.replaceChildren(
       el('div', { class: 'big-e', 'aria-hidden': 'true' }, c.emoji),
       el('h2', { id: 'sheet-title' }, c.title),
-      el('p', { class: 'sub' }, 'Redeem this one?'),
-      el('label', { for: 'redeem-note' }, c.id === 'wild-card' ? 'Your wish' : 'Add a note (optional)'),
-      note,
       el('div', { class: 'row' },
         el('button', { class: 'btn btn-ghost', onclick: closeSheet }, 'Not yet'),
         go,
@@ -225,22 +210,19 @@ export function createCoupons({ onState } = {}) {
     sheet.hidden = false;
   }
 
-  async function redeem(c, noteText, btn) {
+  async function redeem(c, btn) {
     if (busy) return;
-    if (c.id === 'wild-card' && !noteText.trim()) {
-      toast('Tell me what you want first ♥');
-      return;
-    }
     busy = true;
     btn.disabled = true;
     btn.textContent = 'Redeeming…';
     try {
-      const next = await couponAction({ action: 'redeem', couponId: c.id, note: noteText });
+      const next = await couponAction({ action: 'redeem', couponId: c.id });
       stampId = c.id;
       setState(next);
       stampId = null;
+      closeSheet();
+      toast('Redeemed ♥');
       buzz([20, 40, 30]);
-      showSent(c, noteText.trim());
       const card = list.querySelector(`[data-id="${c.id}"]`);
       if (card) {
         const r = card.getBoundingClientRect();
@@ -254,20 +236,6 @@ export function createCoupons({ onState } = {}) {
     } finally {
       busy = false;
     }
-  }
-
-  // After redeeming: confirm, and offer a pre-written text to James.
-  function showSent(c, note) {
-    const body = `Redeeming my coupon: ${c.emoji} ${c.title}${note ? ` — ${note}` : ''} ♥`;
-    sheet.replaceChildren(
-      el('div', { class: 'big-e', 'aria-hidden': 'true' }, '💌'),
-      el('h2', { id: 'sheet-title' }, 'Redeemed!'),
-      el('p', { class: 'sub' }, 'It’s saved on James’s phone too. Want to give him a heads-up?'),
-      el('div', { class: 'row' },
-        el('button', { class: 'btn btn-ghost', onclick: closeSheet }, 'Done'),
-        el('a', { class: 'btn btn-gold', href: `sms:?&body=${encodeURIComponent(body)}`, onclick: () => setTimeout(closeSheet, 400), style: 'text-align:center;text-decoration:none' }, 'Text James'),
-      ),
-    );
   }
 
   function closeSheet() {
